@@ -27,6 +27,11 @@ class GameOfLife {
         this.animationId = null;
         this.speed = 150; // ms between generations
 
+        // Drawing state (pointer / touch)
+        this.isDrawing = false;
+        this.paintValue = true;
+        this.lastCell = null;
+
         // Fit the grid to the available space and render the first frame.
         this.resize();
     }
@@ -238,6 +243,75 @@ class GameOfLife {
         if (aliveEl) aliveEl.textContent = alive;
         if (totalEl) totalEl.textContent = this.grid.length;
     }
+
+    // --- Drawing on the grid ------------------------------------------------
+
+    /**
+     * Map a pointer event (client coordinates) to a grid cell. The canvas CSS
+     * size matches the logical size, so we divide by the cell size directly.
+     */
+    cellFromEvent(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        const x = Math.floor((e.clientX - rect.left) / this.cellSize);
+        const y = Math.floor((e.clientY - rect.top) / this.cellSize);
+        return { x, y };
+    }
+
+    /** Set a single cell; repaint immediately when the simulation is paused. */
+    paintCell(x, y, value) {
+        if (x < 0 || x >= this.cols || y < 0 || y >= this.rows) return;
+        const index = x + y * this.cols;
+        if (this.grid[index] !== value) {
+            this.grid[index] = value;
+            if (!this.isRunning) {
+                this.draw();
+                this.updateStats();
+            }
+        }
+    }
+
+    /** Paint a continuous line of cells so fast drags don't leave gaps. */
+    paintStroke(x0, y0, x1, y1, value) {
+        const dx = Math.abs(x1 - x0);
+        const dy = Math.abs(y1 - y0);
+        const sx = x0 < x1 ? 1 : -1;
+        const sy = y0 < y1 ? 1 : -1;
+        let err = dx - dy;
+        let x = x0;
+        let y = y0;
+
+        for (;;) {
+            this.paintCell(x, y, value);
+            if (x === x1 && y === y1) break;
+            const e2 = 2 * err;
+            if (e2 > -dy) { err -= dy; x += sx; }
+            if (e2 < dx) { err += dx; y += sy; }
+        }
+    }
+
+    handlePointerDown(e) {
+        const { x, y } = this.cellFromEvent(e);
+        // A click toggles based on the first cell: dead -> draw, live -> erase.
+        this.paintValue = !this.getCell(x, y);
+        this.isDrawing = true;
+        this.lastCell = { x, y };
+        this.paintCell(x, y, this.paintValue);
+        e.preventDefault();
+    }
+
+    handlePointerMove(e) {
+        if (!this.isDrawing) return;
+        const { x, y } = this.cellFromEvent(e);
+        const last = this.lastCell || { x, y };
+        this.paintStroke(last.x, last.y, x, y, this.paintValue);
+        this.lastCell = { x, y };
+        e.preventDefault();
+    }
+
+    handlePointerUp() {
+        this.isDrawing = false;
+        this.lastCell = null;
+    }
 }
 
 // Initialize the game
@@ -285,6 +359,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof ResizeObserver !== 'undefined') {
         new ResizeObserver(() => game.resize()).observe(canvas.parentElement || document.body);
     }
+
+    // Draw / erase cells directly on the board (mouse + touch + pen).
+    canvas.addEventListener('pointerdown', (e) => game.handlePointerDown(e));
+    canvas.addEventListener('pointermove', (e) => game.handlePointerMove(e));
+    window.addEventListener('pointerup', () => game.handlePointerUp());
+    window.addEventListener('pointercancel', () => game.handlePointerUp());
 
     // Initial random pattern once the layout is settled.
     game.randomize();
