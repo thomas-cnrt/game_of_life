@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conway's Game of Life</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header>
+            <h1>Conway's Game of Life</h1>
+            <p>Cellular Automaton Simulation</p>
+        </header>
+
+        <!-- Controls Section -->
+        <div class="controls">
+            <button id="btn-start" class="btn-primary">Start</button>
+            <button id="btn-stop" class="btn-secondary">Stop</button>
+            <button id="btn-step" class="btn-secondary">Step</button>
+            <button id="btn-random" class="btn-secondary">Randomize</button>
+            <button id="btn-clear" class="btn-danger">Clear</button>
+        </div>
+
+        <!-- Info Section -->
+        <div class="info-panel">
+            <div class="stats">
+                <span class="stat-item">Generation: <strong id="gen-count">0</strong></span>
+                <span class="stat-item">Alive Cells: <strong id="alive-count">0</strong></span>
+                <span class="stat-item">Total Cells: <strong id="total-count">0</strong></span>
+            </div>
+        </div>
+
+        <!-- Canvas Section -->
+        <div class="board">
+            <canvas id="game-canvas"></canvas>
+        </div>
+    </div>
+
+    <script src="game-of-life.js"></script>
+</body>
+
+</html>
