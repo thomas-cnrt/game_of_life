@@ -131,7 +131,7 @@ class GameOfLife {
         for (let i = 0; i < this.grid.length; i++) {
             this.grid[i] = Math.random() < 0.3; // 30% chance of being alive
         }
-        this.generation = 1;
+        this.generation = 0;
     }
 
     clear() {
@@ -187,9 +187,11 @@ class GameOfLife {
         
         const genEl = document.getElementById('gen-count');
         const aliveEl = document.getElementById('alive-count');
+        const totalEl = document.getElementById('total-count');
         
         if (genEl) genEl.textContent = this.generation;
         if (aliveEl) aliveEl.textContent = alive;
+        if (totalEl) totalEl.textContent = this.grid.length;
     }
 }
 
