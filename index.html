@@ -35,57 +35,9 @@
         </div>
 
         <!-- Canvas Section -->
-        <canvas id="game-canvas"></canvas>
-
-        <!-- Rules Section -->
-        <section class="rules">
-            <h2>Rules</h2>
-            <div class="rule-item">
-                <span class="rule-number">1</span>
-                <strong>BIRTH:</strong> A dead cell with exactly 3 live neighbors becomes alive.
-            </div>
-            <div class="rule-item">
-                <span class="rule-number">2</span>
-                <strong>SURVIVAL:</strong> A live cell with 2 or 3 live neighbors survives to the next generation.
-            </div>
-            <div class="rule-item">
-                <span class="rule-number">3</span>
-                <strong>UNDERPOPULATION:</strong> A live cell with fewer than 2 live neighbors dies.
-            </div>
-            <div class="rule-item">
-                <span class="rule-number">4</span>
-                <strong>OVERPOPULATION:</strong> A live cell with more than 3 live neighbors dies.
-            </div>
-
-            <h3>Common Patterns</h3>
-            <div class="patterns-grid">
-                <div class="pattern-card still-life">
-                    <img src="images/still_life/block.png" alt="Block Still Life">
-                    <h4>Block</h4>
-                    <p>A stable 2x2 block that never changes.</p>
-                </div>
-                <div class="pattern-card oscillator blinker">
-                    <img src="images/oscillators/blinker.gif" alt="Blinker Oscillator">
-                    <h4>Blinker</h4>
-                    <p>振荡器 - alternates between two states.</p>
-                </div>
-                <div class="pattern-card spaceship glider">
-                    <img src="images/spaceships/glider.gif" alt="Glider Spaceship">
-                    <h4>Glider</h4>
-                    <p>Spaceship - moves diagonally across the grid.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- References Section -->
-        <footer class="references">
-            <h2>References</h2>
-            <ul>
-                <li><a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" target="_blank">Wikipedia - Conway's Game of Life</a></li>
-                <li><a href="https://www.youtube.com/watch?v=FWSR_7kZuYg" target="_blank">The Coding Train - Game of Life</a></li>
-                <li><a href="https://conwaylife.com/" target="_blank">ConwayLife.com - Community Project</a></li>
-            </ul>
-        </footer>
+        <div class="board">
+            <canvas id="game-canvas"></canvas>
+        </div>
     </div>
 
     <script src="game-of-life.js"></script>

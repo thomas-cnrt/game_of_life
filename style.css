@@ -115,105 +115,6 @@ header p {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-/* Rules Section */
-.rules {
-    margin-top: 40px;
-    background: #242830;
-    border-radius: 8px;
-    padding: 30px;
-}
-
-.rules h2 {
-    color: #fff;
-    text-align: center;
-    margin-bottom: 30px;
-    font-size: 28px;
-}
-
-.rule-item {
-    display: flex;
-    align-items: center;
-    padding: 16px;
-    margin-bottom: 12px;
-    background: #1D2026;
-    border-radius: 4px;
-}
-
-.rule-number {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    background: #0270D7;
-    color: white;
-    font-weight: bold;
-    border-radius: 50%;
-    margin-right: 16px;
-    flex-shrink: 0;
-}
-
-/* Patterns Grid */
-.patterns-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 24px;
-    margin-top: 30px;
-}
-
-.pattern-card {
-    text-align: center;
-}
-
-.pattern-card img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 8px;
-    background: #1D2026;
-}
-
-.pattern-card h4 {
-    color: #fff;
-    margin-top: 12px;
-    font-size: 18px;
-}
-
-.pattern-card p {
-    font-size: 14px;
-    color: #6B7280;
-}
-
-/* References */
-.references {
-    margin-top: 40px;
-    padding-top: 30px;
-    border-top: 2px solid #242830;
-}
-
-.references h2 {
-    color: #fff;
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.references ul {
-    list-style: none;
-    padding: 0;
-}
-
-.references li {
-    margin-bottom: 12px;
-}
-
-.references a {
-    color: #8A94A7;
-    text-decoration: none;
-}
-
-.references a:hover {
-    color: #fff;
-}
-
 /* Responsive */
 @media (max-width: 768px) {
     header h1 {
@@ -230,10 +131,6 @@ header p {
     .btn-danger {
         width: 100%;
         max-width: 300px;
-    }
-
-    .rules {
-        padding: 20px;
     }
 
     #game-canvas {
