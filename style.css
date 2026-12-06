@@ -107,12 +107,20 @@ header p {
 }
 
 /* Canvas */
+.board {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 20px auto;
+    overflow: hidden;
+}
+
 #game-canvas {
     display: block;
-    margin: 20px auto;
     background: #0a0a0a;
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    touch-action: none; /* let pointer drawing work on touch screens */
 }
 
 /* Responsive */

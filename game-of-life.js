@@ -4,36 +4,85 @@
  */
 
 class GameOfLife {
-    constructor(canvas, columns = 80, rows = 60) {
+    constructor(canvas, cellSize = 14) {
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d');
-        
-        // Grid dimensions and cell size
-        this.cols = columns;
-        this.rows = rows;
-        this.cellSize = 15;
-        
-        // Canvas sizing (with border padding)
-        const canvasWidth = this.cols * this.cellSize + 40;
-        const canvasHeight = this.rows * this.cellSize + 20;
-        this.canvas.width = canvasWidth;
-        this.canvas.height = canvasHeight;
-        
+
+        // Logical size of a cell in CSS pixels
+        this.cellSize = cellSize;
+
+        // Grid dimensions are derived from the viewport so the board is
+        // responsive. They start with sensible defaults and are recomputed
+        // in resize().
+        this.cols = 20;
+        this.rows = 20;
+        this.maxCols = 160;
+        this.maxRows = 120;
+        this.aspect = 0.6; // rows / cols
+
         // State variables
         this.grid = [];
         this.isRunning = false;
         this.generation = 0;
         this.animationId = null;
         this.speed = 150; // ms between generations
-        
-        // Initialize grid
-        this.initGrid();
+
+        // Fit the grid to the available space and render the first frame.
+        this.resize();
     }
 
-    initGrid() {
-        for (let i = 0; i < this.cols * this.rows; i++) {
-            this.grid[i] = false;
+    /**
+     * Recompute the grid dimensions from the available width, preserve the
+     * overlapping part of the current grid, and size the canvas for crisp
+     * rendering on high-DPI displays.
+     */
+    resize() {
+        const parent = this.canvas.parentElement;
+        const available = (parent ? parent.clientWidth : 0) || this.canvas.clientWidth || window.innerWidth;
+
+        const cols = Math.min(this.maxCols, Math.max(20, Math.floor(available / this.cellSize)));
+        const rows = Math.min(this.maxRows, Math.max(20, Math.round(cols * this.aspect)));
+
+        // Preserve existing cells that still fit in the new grid.
+        const oldGrid = this.grid;
+        const oldCols = this.cols;
+        const oldRows = this.rows;
+        this.cols = cols;
+        this.rows = rows;
+
+        const next = new Array(cols * rows).fill(false);
+        if (oldGrid && oldGrid.length) {
+            const copyRows = Math.min(oldRows, rows);
+            const copyCols = Math.min(oldCols, cols);
+            for (let y = 0; y < copyRows; y++) {
+                for (let x = 0; x < copyCols; x++) {
+                    next[x + y * cols] = oldGrid[x + y * oldCols];
+                }
+            }
         }
+        this.grid = next;
+
+        this.applySize();
+        this.draw();
+        this.updateStats();
+    }
+
+    /**
+     * Match the canvas backing store to the logical size scaled by the device
+     * pixel ratio, and draw in logical (CSS) pixels.
+     */
+    applySize() {
+        const dpr = window.devicePixelRatio || 1;
+        const width = this.cols * this.cellSize;
+        const height = this.rows * this.cellSize;
+
+        this.canvas.width = Math.round(width * dpr);
+        this.canvas.height = Math.round(height * dpr);
+        this.canvas.style.width = width + 'px';
+        this.canvas.style.height = height + 'px';
+
+        // Reset and scale so all drawing uses logical coordinates.
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     setCell(index, value) {
@@ -43,11 +92,10 @@ class GameOfLife {
     }
 
     getCell(x, y) {
-        const index = x + y * this.cols;
         if (x < 0 || x >= this.cols || y < 0 || y >= this.rows) {
             return false; // Treat out-of-bounds as dead
         }
-        return this.grid[index];
+        return this.grid[x + y * this.cols];
     }
 
     countNeighbors(x, y) {
@@ -62,69 +110,66 @@ class GameOfLife {
     }
 
     update() {
-        const nextGrid = [...this.grid];
-        
+        const nextGrid = new Array(this.grid.length).fill(false);
+
         for (let x = 0; x < this.cols; x++) {
             for (let y = 0; y < this.rows; y++) {
                 const index = x + y * this.cols;
                 const cell = this.grid[index];
                 const neighbors = this.countNeighbors(x, y);
-                
+
                 // Apply Conway's rules
                 if (cell && (neighbors === 2 || neighbors === 3)) {
                     nextGrid[index] = true; // Survival
                 } else if (!cell && neighbors === 3) {
                     nextGrid[index] = true; // Birth
-                } else {
-                    nextGrid[index] = false; // Under/overpopulation
                 }
+                // Otherwise the cell is dead (under/overpopulation)
             }
         }
-        
+
         this.grid = nextGrid;
         this.generation++;
     }
 
     draw() {
         const ctx = this.ctx;
-        
-        // Clear canvas with black background
+        const width = this.cols * this.cellSize;
+        const height = this.rows * this.cellSize;
+        const cs = this.cellSize;
+
+        // Clear with a dark background
         ctx.fillStyle = '#0a0a0a';
-        ctx.fillRect(20, 10, this.cols * this.cellSize, this.rows * this.cellSize);
-        
-        // Draw live cells
-        for (let i = 0; i < this.grid.length; i++) {
-            if (this.grid[i]) {
-                const x = (i % this.cols) * this.cellSize + 20;
-                const y = Math.floor(i / this.cols) * this.cellSize + 10;
-                
-                // Add some glow effect
-                ctx.shadowColor = '#0F8AFD';
-                ctx.shadowBlur = 10;
-                
-                ctx.fillStyle = '#0F8AFD';
-                ctx.fillRect(x + 2, y + 2, this.cellSize - 4, this.cellSize - 4);
-                
-                // Remove glow
-                ctx.shadowBlur = 0;
-            }
-        }
-        
-        // Draw grid lines (optional, subtle)
+        ctx.fillRect(0, 0, width, height);
+
+        // Subtle grid lines
         ctx.strokeStyle = '#1a1a1a';
         ctx.lineWidth = 1;
-        for (let x = 0; x <= this.cols * this.cellSize; x += this.cellSize) {
+        for (let x = 0; x <= this.cols; x++) {
             ctx.beginPath();
-            ctx.moveTo(x + 20, 10);
-            ctx.lineTo(x + 20, this.rows * this.cellSize + 10);
+            ctx.moveTo(x * cs, 0);
+            ctx.lineTo(x * cs, height);
             ctx.stroke();
         }
-        for (let y = 0; y <= this.rows * this.cellSize; y += this.cellSize) {
+        for (let y = 0; y <= this.rows; y++) {
             ctx.beginPath();
-            ctx.moveTo(20, y + 10);
-            ctx.lineTo(this.cols * this.cellSize + 20, y + 10);
+            ctx.moveTo(0, y * cs);
+            ctx.lineTo(width, y * cs);
             ctx.stroke();
         }
+
+        // Live cells with a soft glow
+        ctx.shadowColor = '#0F8AFD';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#0F8AFD';
+        for (let y = 0; y < this.rows; y++) {
+            for (let x = 0; x < this.cols; x++) {
+                if (this.grid[x + y * this.cols]) {
+                    ctx.fillRect(x * cs + 2, y * cs + 2, cs - 4, cs - 4);
+                }
+            }
+        }
+        ctx.shadowBlur = 0;
     }
 
     randomize() {
@@ -135,7 +180,7 @@ class GameOfLife {
     }
 
     clear() {
-        this.initGrid();
+        this.grid = new Array(this.cols * this.rows).fill(false);
         this.generation = 0;
     }
 
@@ -169,11 +214,11 @@ class GameOfLife {
 
     loop() {
         if (!this.isRunning) return;
-        
+
         this.update();
         this.draw();
         this.updateStats();
-        
+
         this.animationId = requestAnimationFrame(() => {
             setTimeout(() => this.loop(), this.speed);
         });
@@ -181,14 +226,14 @@ class GameOfLife {
 
     updateStats() {
         let alive = 0;
-        for (let cell of this.grid) {
+        for (const cell of this.grid) {
             if (cell) alive++;
         }
-        
+
         const genEl = document.getElementById('gen-count');
         const aliveEl = document.getElementById('alive-count');
         const totalEl = document.getElementById('total-count');
-        
+
         if (genEl) genEl.textContent = this.generation;
         if (aliveEl) aliveEl.textContent = alive;
         if (totalEl) totalEl.textContent = this.grid.length;
@@ -197,7 +242,7 @@ class GameOfLife {
 
 // Initialize the game
 const canvas = document.getElementById('game-canvas');
-const game = new GameOfLife(canvas, 80, 60);
+const game = new GameOfLife(canvas);
 
 // UI Controls
 document.addEventListener('DOMContentLoaded', () => {
@@ -210,15 +255,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnStart) {
         btnStart.addEventListener('click', () => game.start());
     }
-    
+
     if (btnStop) {
         btnStop.addEventListener('click', () => game.stop());
     }
-    
+
     if (btnStep) {
         btnStep.addEventListener('click', () => game.step());
     }
-    
+
     if (btnRandom) {
         btnRandom.addEventListener('click', () => {
             game.randomize();
@@ -226,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
             game.updateStats();
         });
     }
-    
+
     if (btnClear) {
         btnClear.addEventListener('click', () => {
             game.clear();
@@ -235,7 +280,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Initial draw
+    // Keep the board fitted to the viewport.
+    window.addEventListener('resize', () => game.resize());
+    if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => game.resize()).observe(canvas.parentElement || document.body);
+    }
+
+    // Initial random pattern once the layout is settled.
     game.randomize();
     game.draw();
     game.updateStats();
