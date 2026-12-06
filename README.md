@@ -1,5 +1,7 @@
 # Conway's Game of Life
 
+**[▶ Play the game online](https://www.gol.conort.tech/)**
+
 ## Table of Contents
 - [Introduction](#introduction)
 - [Rules](#rules)
@@ -29,7 +31,7 @@ Many different types of patterns occur in the Game of Life, classified according
 - **Oscillators**: Patterns that return to their initial state after a finite number of generations.
 - **Spaceships**: Patterns that translate themselves across the grid.
 
-Frequently occurring examples of the three aforementioned pattern types are: 
+Frequently occurring examples of these three pattern types are: 
 
 |                                  Still Lifes                                       |                                  Oscillators                                        |                                      Spaceships                                            |
 |:----------------------------------------------------------------------------------:|:-----------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------------:|
